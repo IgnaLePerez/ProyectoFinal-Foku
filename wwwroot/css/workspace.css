@@ -206,7 +206,7 @@ body.workspace-sidebar-collapsed > main > aside {
   background-color: #F2F0EB;
   border-radius: var(--border-radius-cards);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: 3100;
   padding: 16px 24px 24px 24px;
   transition: background-color 0.3s ease;
 }

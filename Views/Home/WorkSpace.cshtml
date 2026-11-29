@@ -392,19 +392,78 @@
             <div id="lista-marcadores-pdf" class="lista-marcadores-pdf"></div>
 
             <hr class="pdf-marcadores-divider" />
-            <h5>Resaltados en este PDF</h5>
-            <div id="lista-resaltados-pdf" class="lista-resaltados-pdf"></div>
+            <section class="pdf-brush-controls" aria-label="Herramientas de resaltado">
+                <div class="pdf-brush-heading">
+                    <label for="pdf-brush-size">Pincel</label>
+                    <div class="pdf-brush-help">
+                        <button type="button" class="pdf-brush-help-button" aria-label="Ayuda sobre el pincel" aria-describedby="pdf-brush-help-tooltip">?</button>
+                        <div id="pdf-brush-help-tooltip" class="pdf-brush-help-tooltip" role="tooltip">
+                            <p>Elegí una etiqueta y arrastrá para resaltar; con la goma, arrastrá sobre los trazos para borrarlos.</p>
+                            <p>Línea recta: mantené <kbd>Shift</kbd> o activá el botón.</p>
+                            <p><kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace; <kbd>Ctrl</kbd> + <kbd>Y</kbd> rehace.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="pdf-brush-controls-row">
+                    <input id="pdf-brush-size" type="range" min="4" max="48" step="2" value="18" aria-label="Tamaño del pincel" />
+                    <output id="pdf-brush-size-value" for="pdf-brush-size">18 px</output>
+                    <button id="pdf-eraser-toggle" type="button" aria-label="Activar goma" aria-pressed="false" title="Activar goma">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m7 21-4.2-4.2a2 2 0 0 1 0-2.8L13.9 2.9a2 2 0 0 1 2.8 0l4.4 4.4a2 2 0 0 1 0 2.8L11 21H7Z" />
+                            <path d="m5.5 11.5 7 7M11 21h10" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="pdf-brush-actions" role="group" aria-label="Acciones de trazos">
+                    <button id="pdf-straight-toggle" type="button" aria-label="Activar línea recta" aria-pressed="false" title="Activar línea recta (Shift)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 19 19 5" />
+                        </svg>
+                    </button>
+                    <button id="pdf-undo" type="button" aria-label="Deshacer último trazo" title="Deshacer (Ctrl+Z)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m9 14-5-5 5-5" />
+                            <path d="M4 9h10a6 6 0 0 1 0 12h-2" />
+                        </svg>
+                    </button>
+                    <button id="pdf-redo" type="button" aria-label="Rehacer último trazo" title="Rehacer (Ctrl+Y)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m15 4 5 5-5 5" />
+                            <path d="M20 9H10a6 6 0 0 0 0 12h2" />
+                        </svg>
+                    </button>
+                </div>
+            </section>
         </div>
     </aside>
 
-    <!-- Menú flotante al seleccionar texto -->
-    <div id="pdf-highlight-tooltip" class="pdf-highlight-tooltip hidden"></div>
+    <div id="pdf-marker-dialog" class="pdf-marker-dialog hidden" aria-hidden="true">
+        <div class="pdf-marker-dialog-backdrop" data-marker-dialog-close></div>
+        <section class="pdf-marker-dialog-card" role="dialog" aria-modal="true" aria-labelledby="pdf-marker-dialog-title">
+            <header>
+                <h4 id="pdf-marker-dialog-title"></h4>
+                <button type="button" class="pdf-marker-dialog-close" aria-label="Cerrar" data-marker-dialog-close>&times;</button>
+            </header>
+            <form id="pdf-marker-edit-form" class="pdf-marker-dialog-form hidden">
+                <label for="pdf-marker-edit-name">Nombre</label>
+                <input id="pdf-marker-edit-name" type="text" maxlength="50" />
+                <label for="pdf-marker-edit-color">Color</label>
+                <input id="pdf-marker-edit-color" type="color" />
+            </form>
+            <p id="pdf-marker-delete-message" class="pdf-marker-dialog-message hidden"></p>
+            <p id="pdf-marker-dialog-error" class="pdf-marker-dialog-error hidden" role="alert"></p>
+            <footer>
+                <button type="button" class="pdf-marker-dialog-cancel" data-marker-dialog-close>Cancelar</button>
+                <button id="pdf-marker-dialog-confirm" type="button">Guardar</button>
+            </footer>
+        </section>
+    </div>
 
     <!-- Script del cliente -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
     <script src="~/js/site.js"></script>
     <script src="~/js/Calendario.js"></script>
-    <script src="~/js/Documento.js"></script>
+    <script src="~/js/Documento.js" asp-append-version="true"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         function toggleWorkspaceUserMenu() {

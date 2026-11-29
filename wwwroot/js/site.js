@@ -247,6 +247,7 @@ function abrirPomodoro() {
     const widget = document.getElementById('pomodoro-widget');
     if (widget) {
         widget.classList.remove('hidden');
+        ponerWidgetAlFrente(widget);
         asegurarDentroDePantalla(widget);
     }
 }
@@ -272,6 +273,7 @@ function restaurarPomodoro() {
     if (!widget) return;
 
     widget.classList.remove('minimized');
+    ponerWidgetAlFrente(widget);
     asegurarDentroDePantalla(widget);
 }
 
@@ -346,7 +348,7 @@ function hacerArrastrable(widget) {
     }
 }
 
-let zIndexWidgetActual = 1001;
+let zIndexWidgetActual = 3100;
 
 function ponerWidgetAlFrente(widget) {
     if (!widget || widget.classList.contains('hidden')) return;
@@ -549,6 +551,7 @@ function abrirTareas() {
     const widget = document.getElementById('tasks-widget');
     if (widget) {
         widget.classList.remove('hidden');
+        ponerWidgetAlFrente(widget);
         asegurarDentroDePantalla(widget);
         if (!widget.dataset.ready) {
             widget.dataset.ready = 'true';

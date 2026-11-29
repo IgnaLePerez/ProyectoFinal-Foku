@@ -251,8 +251,7 @@
   color: #212225;
 }
 
-.pdf-marcadores-modal.hidden,
-.pdf-highlight-tooltip.hidden {
+.pdf-marcadores-modal.hidden {
   display: none !important;
 }
 
@@ -313,11 +312,212 @@
   cursor: pointer;
 }
 
-.lista-marcadores-pdf,
-.lista-resaltados-pdf {
+.lista-marcadores-pdf {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.pdf-marker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #2b2b3d;
+  color: #fff;
+}
+
+.pdf-marker-item.is-active {
+  background: #414158;
+}
+
+.pdf-marker-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.pdf-marker-swatch {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.pdf-marker-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-marker-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.pdf-marker-action {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pdf-marker-action:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pdf-marker-action-delete {
+  color: #ff8a8a;
+}
+
+.pdf-marker-dialog {
+  position: fixed;
+  z-index: 4000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.pdf-marker-dialog.hidden {
+  display: none !important;
+}
+
+.pdf-marker-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(33, 34, 37, 0.38);
+}
+
+.pdf-marker-dialog-card {
+  position: relative;
+  width: min(100%, 360px);
+  padding: 1rem;
+  border: 1px solid #E3E0DA;
+  border-radius: 14px;
+  background: #FCFBF8;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  color: #212225;
+}
+
+.pdf-marker-dialog-card header,
+.pdf-marker-dialog-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.pdf-marker-dialog-card header {
+  margin-bottom: 1rem;
+}
+
+.pdf-marker-dialog-card h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pdf-marker-dialog-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5D5E65;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.pdf-marker-dialog-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.pdf-marker-dialog-form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pdf-marker-dialog-form input[type="text"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 38px;
+  padding: 0 0.65rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #212225;
+}
+
+.pdf-marker-dialog-form input[type="color"] {
+  width: 44px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid #d8d3ca;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pdf-marker-dialog-message {
+  margin: 0 0 1rem;
+  color: #5D5E65;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.pdf-marker-dialog-error {
+  margin: 0 0 0.8rem;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.pdf-marker-dialog-card footer {
+  justify-content: flex-end;
+}
+
+.pdf-marker-dialog-card footer button {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #212225;
+  cursor: pointer;
+}
+
+.pdf-marker-dialog-card footer #pdf-marker-dialog-confirm {
+  border-color: #FF9509;
+  background: #FF9509;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pdf-marker-dialog-card footer #pdf-marker-dialog-confirm.is-danger {
+  border-color: #c62828;
+  background: #c62828;
+}
+
+.pdf-marker-dialog-card footer button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .pdf-marcadores-divider {
@@ -326,23 +526,171 @@
   margin: 0.3rem 0;
 }
 
-.pdf-marcadores-body h5 {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #5D5E65;
+.pdf-brush-controls {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
-.pdf-highlight-tooltip {
-  position: fixed;
-  z-index: 9999;
-  background: #212225;
-  color: #fff;
-  padding: 6px 10px;
-  border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(33, 34, 37, 0.28);
+.pdf-brush-heading {
   display: flex;
-  gap: 6px;
   align-items: center;
+  justify-content: space-between;
+}
+
+.pdf-brush-heading > label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pdf-brush-help {
+  position: relative;
+}
+
+.pdf-brush-help-button {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #6F8FBF;
+  border-radius: 50%;
+  background: transparent;
+  color: #6F8FBF;
+  font: 700 13px/1 var(--font-commissioner);
+  cursor: help;
+}
+
+.pdf-brush-help-tooltip {
+  position: absolute;
+  z-index: 2;
+  right: -4px;
+  bottom: calc(100% + 8px);
+  width: 225px;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: #F2F0EB;
+  color: #5D5E65;
+  box-shadow: 0 4px 14px rgba(33, 34, 37, 0.16);
+  font: 400 12px/1.45 var(--font-commissioner);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.pdf-brush-help:hover .pdf-brush-help-tooltip,
+.pdf-brush-help:focus-within .pdf-brush-help-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.pdf-brush-help-tooltip p {
+  margin: 0;
+}
+
+.pdf-brush-help-tooltip p + p {
+  margin-top: 0.35rem;
+}
+
+.pdf-brush-help-tooltip kbd {
+  padding: 0 0.2rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 3px;
+  background: #fff;
+  color: #212225;
+  font: inherit;
+}
+
+.pdf-brush-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pdf-brush-controls-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #FF9509;
+}
+
+.pdf-brush-controls-row output {
+  min-width: 35px;
+  color: #5D5E65;
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.pdf-brush-controls-row button {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #d8d3ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #212225;
+  cursor: pointer;
+}
+
+.pdf-brush-controls-row button[aria-pressed="true"] {
+  border-color: #FF9509;
+  background: #FFF3E0;
+  color: #B56500;
+}
+
+.pdf-brush-controls-row svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.pdf-brush-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.pdf-brush-actions button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #d8d3ca;
+  border-radius: 7px;
+  background: #fff;
+  color: #212225;
+  cursor: pointer;
+}
+
+.pdf-brush-actions button[aria-pressed="true"] {
+  border-color: #FF9509;
+  background: #FFF3E0;
+  color: #B56500;
+}
+
+.pdf-brush-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pdf-brush-actions svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 /* Ajustar el visor para dejar espacio al panel de etiquetas a la derecha */

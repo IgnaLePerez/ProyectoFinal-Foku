@@ -23,6 +23,7 @@ function abrirCalendario() {
     widget.classList.remove('hidden');
     widget.style.display = 'flex';
     widget.style.position = 'fixed';
+    ponerWidgetAlFrente(widget);
 
     const width = widget.offsetWidth || 600;
     widget.style.left = `${Math.max(10, (window.innerWidth - width) / 2)}px`;
