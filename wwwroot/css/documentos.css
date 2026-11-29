@@ -318,6 +318,12 @@
   gap: 0.45rem;
 }
 
+.pdf-marker-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 .pdf-marker-item {
   display: flex;
   align-items: center;
@@ -363,6 +369,256 @@
   display: flex;
   flex-shrink: 0;
   gap: 4px;
+}
+
+.pdf-marker-text-toggle {
+  font-size: 1.1rem;
+}
+
+.pdf-marker-text-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 180px;
+  margin-left: 0.6rem;
+  padding-left: 0.5rem;
+  overflow-y: auto;
+  border-left: 2px solid #E3E0DA;
+}
+
+.pdf-marker-text-list.hidden {
+  display: none !important;
+}
+
+.pdf-marker-text-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  color: #5D5E65;
+  font-size: 0.7rem;
+}
+
+.pdf-marker-text-list-heading button {
+  padding: 0.25rem 0.45rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 6px;
+  background: #fff;
+  color: #414158;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.pdf-marker-text-entry {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #E3E0DA;
+  border-radius: 7px;
+  background: #fff;
+  color: #212225;
+}
+
+.pdf-marker-text-entry span {
+  color: #5D5E65;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.pdf-marker-text-entry p,
+.pdf-marker-text-empty {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pdf-marker-text-empty {
+  padding: 0.35rem 0.5rem;
+  color: #5D5E65;
+}
+
+.pdf-marker-text-widget {
+  position: fixed;
+  z-index: 3100;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(82vh, 820px);
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #E3E0DA;
+  border-radius: 16px;
+  background: #FCFBF8;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+  color: #212225;
+}
+
+.pdf-marker-text-widget.hidden {
+  display: none !important;
+}
+
+.pdf-marker-text-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #E3E0DA;
+  background: #fff;
+  cursor: grab;
+  user-select: none;
+}
+
+.pdf-marker-text-widget-header:active {
+  cursor: grabbing;
+}
+
+.pdf-marker-text-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.pdf-marker-text-dialog-heading h4 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-marker-text-widget-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5D5E65;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.pdf-marker-text-dialog-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.65rem 1.25rem 0;
+}
+
+.pdf-marker-text-tag-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 16px;
+  background: #fff;
+  color: #212225;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.pdf-marker-text-tag-color {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.pdf-marker-text-tag-remove {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.pdf-marker-text-tag-chip:hover .pdf-marker-text-tag-color,
+.pdf-marker-text-tag-chip:hover .pdf-marker-text-tag-name,
+.pdf-marker-text-tag-chip:focus-visible .pdf-marker-text-tag-color,
+.pdf-marker-text-tag-chip:focus-visible .pdf-marker-text-tag-name {
+  visibility: hidden;
+}
+
+.pdf-marker-text-tag-chip:hover .pdf-marker-text-tag-remove,
+.pdf-marker-text-tag-chip:focus-visible .pdf-marker-text-tag-remove {
+  visibility: visible;
+  opacity: 1;
+}
+
+.pdf-marker-text-dialog-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.pdf-marker-text-dialog-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.pdf-marker-text-dialog-entry {
+  padding: 0.85rem 1rem;
+  border: 1px solid #E3E0DA;
+  border-left: 4px solid var(--pdf-marker-text-accent, #FF9509);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pdf-marker-text-dialog-entry span {
+  color: #5D5E65;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.pdf-marker-text-dialog-tag-color {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.pdf-marker-text-dialog-tag {
+  color: #212225;
+  font-size: 0.85rem;
+}
+
+.pdf-marker-text-dialog-page {
+  margin-left: auto;
+}
+
+.pdf-marker-text-dialog-entry p {
+  margin: 0.45rem 0 0;
+  color: #212225;
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pdf-marker-text-dialog-empty {
+  margin: 0;
+  padding: 1.5rem;
+  color: #5D5E65;
+  text-align: center;
 }
 
 .pdf-marker-action {
@@ -518,6 +774,95 @@
 .pdf-marker-dialog-card footer button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.pdf-text-selection-menu {
+  position: fixed;
+  z-index: 4200;
+  width: min(340px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 0.7rem;
+  border: 1px solid #E3E0DA;
+  border-radius: 12px;
+  background: #FCFBF8;
+  box-shadow: 0 8px 24px rgba(33, 34, 37, 0.2);
+  color: #212225;
+}
+
+.pdf-text-selection-menu.hidden {
+  display: none !important;
+}
+
+.pdf-text-selection-heading,
+.pdf-text-selection-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pdf-text-selection-heading {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pdf-text-selection-heading button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5D5E65;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.pdf-text-selection-controls > span {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1px solid #d8d3ca;
+  border-radius: 50%;
+}
+
+.pdf-text-selection-controls select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 0.45rem;
+  border: 1px solid #d8d3ca;
+  border-radius: 7px;
+  background: #fff;
+  color: #212225;
+}
+
+.pdf-text-selection-controls button {
+  height: 34px;
+  padding: 0 0.7rem;
+  border: 1px solid #FF9509;
+  border-radius: 7px;
+  background: #FF9509;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdf-text-selection-controls button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.pdf-text-selection-menu p {
+  margin: 0.5rem 0 0;
+  color: #5D5E65;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.pdf-text-selection-menu #pdf-text-selection-error {
+  color: #b42318;
 }
 
 .pdf-marcadores-divider {

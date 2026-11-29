@@ -398,8 +398,8 @@
                     <div class="pdf-brush-help">
                         <button type="button" class="pdf-brush-help-button" aria-label="Ayuda sobre el pincel" aria-describedby="pdf-brush-help-tooltip">?</button>
                         <div id="pdf-brush-help-tooltip" class="pdf-brush-help-tooltip" role="tooltip">
-                            <p>Elegí una etiqueta y arrastrá para resaltar; con la goma, arrastrá sobre los trazos para borrarlos.</p>
-                            <p>Línea recta: mantené <kbd>Shift</kbd> o activá el botón.</p>
+                            <p>Sin una etiqueta activa, seleccioná texto y elegí una para resaltarlo. Con una activa, arrastrá para dibujar.</p>
+                            <p>Goma: arrastrá sobre trazos para borrarlos. Línea recta: <kbd>Shift</kbd> o el botón.</p>
                             <p><kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace; <kbd>Ctrl</kbd> + <kbd>Y</kbd> rehace.</p>
                         </div>
                     </div>
@@ -457,6 +457,31 @@
                 <button id="pdf-marker-dialog-confirm" type="button">Guardar</button>
             </footer>
         </section>
+    </div>
+
+    <div id="pdf-text-selection-menu" class="pdf-text-selection-menu hidden" role="dialog" aria-label="Asignar etiqueta al texto seleccionado">
+        <div class="pdf-text-selection-heading">
+            <span>Resaltar texto con:</span>
+            <button type="button" id="pdf-text-selection-close" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="pdf-text-selection-controls">
+            <span id="pdf-text-selection-color" aria-hidden="true"></span>
+            <select id="pdf-text-selection-marker" aria-label="Etiqueta para el texto"></select>
+            <button type="button" id="pdf-text-selection-apply">Aplicar</button>
+        </div>
+        <p id="pdf-text-selection-message" class="hidden" role="status"></p>
+        <p id="pdf-text-selection-error" class="hidden" role="alert"></p>
+    </div>
+
+    <div id="pdf-marker-text-dialog" class="floating-widget pdf-marker-text-widget hidden" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="pdf-marker-text-dialog-title">
+        <header class="widget-header pdf-marker-text-widget-header">
+            <div class="pdf-marker-text-dialog-heading">
+                <h4 id="pdf-marker-text-dialog-title">Textos resaltados</h4>
+            </div>
+            <button type="button" class="pdf-marker-text-widget-close" aria-label="Cerrar" data-marker-text-dialog-close>&times;</button>
+        </header>
+        <div id="pdf-marker-text-dialog-tags" class="pdf-marker-text-dialog-tags" aria-label="Etiquetas seleccionadas"></div>
+        <div id="pdf-marker-text-dialog-content" class="pdf-marker-text-dialog-content"></div>
     </div>
 
     <!-- Script del cliente -->

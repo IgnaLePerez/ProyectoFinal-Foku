@@ -178,7 +178,10 @@ if (window.pdfjsLib) {
 let documentoActualId = null;
 let marcadoresCache = [];
 let resaltadosCache = [];
+let marcadoresExpandidoIds = new Set();
+let marcadoresEnPopupTextosPdf = new Set();
 let marcadorActivoId = null;
+let seleccionTextoPdfPendiente = null;
 let dialogoMarcadorActual = null;
 let trazoPdfEnCurso = null;
 let gomaPdfEnCurso = null;
@@ -252,20 +255,160 @@ function renderListaMarcadoresPdf() {
 
     lista.innerHTML = marcadoresCache.map(m => {
         const color = /^#[\da-f]{6}$/i.test(m.color) ? m.color : '#FF9509';
+        const textos = obtenerTextosResaltadosMarcadorPdf(m.id);
+        const expandido = marcadoresExpandidoIds.has(Number(m.id));
         return `
-        <div class="pdf-marker-item${marcadorActivoId === m.id ? ' is-active' : ''}">
-            <button type="button" class="pdf-marker-select" title="Seleccionar para dibujar un resaltado" aria-pressed="${marcadorActivoId === m.id}" onclick="seleccionarMarcadorPdf(${m.id})">
-                <span class="pdf-marker-swatch" style="background:${color};"></span>
-                <span class="pdf-marker-name">${escapeHtml(m.nombre)}</span>
-            </button>
-            <div class="pdf-marker-actions">
-                <button type="button" class="pdf-marker-action" title="Editar" aria-label="Editar etiqueta" onclick="editarMarcadorPdf(${m.id})">✎</button>
-                <button type="button" class="pdf-marker-action pdf-marker-action-delete" title="Borrar" aria-label="Borrar etiqueta" onclick="borrarMarcadorPdf(${m.id})">×</button>
+        <div class="pdf-marker-entry">
+            <div class="pdf-marker-item${marcadorActivoId === m.id ? ' is-active' : ''}">
+                <button type="button" class="pdf-marker-select" title="Seleccionar para dibujar un resaltado" aria-pressed="${marcadorActivoId === m.id}" onclick="seleccionarMarcadorPdf(${m.id})">
+                    <span class="pdf-marker-swatch" style="background:${color};"></span>
+                    <span class="pdf-marker-name">${escapeHtml(m.nombre)}</span>
+                </button>
+                <div class="pdf-marker-actions">
+                    <button type="button" class="pdf-marker-action pdf-marker-text-toggle" title="Ver textos resaltados (${textos.length})" aria-label="Mostrar u ocultar textos resaltados" aria-expanded="${expandido}" onclick="toggleTextosMarcadorPdf(${m.id})"><span aria-hidden="true">${expandido ? '⌃' : '⌄'}</span></button>
+                    <button type="button" class="pdf-marker-action" title="Editar" aria-label="Editar etiqueta" onclick="editarMarcadorPdf(${m.id})">✎</button>
+                    <button type="button" class="pdf-marker-action pdf-marker-action-delete" title="Borrar" aria-label="Borrar etiqueta" onclick="borrarMarcadorPdf(${m.id})">×</button>
+                </div>
+            </div>
+            <div class="pdf-marker-text-list${expandido ? '' : ' hidden'}">
+                <div class="pdf-marker-text-list-heading">
+                    <span>${textos.length} ${textos.length === 1 ? 'texto' : 'textos'}</span>
+                    <button type="button" onclick="abrirPopupTextosMarcadorPdf(${m.id})">Abrir en grande</button>
+                </div>
+                ${textos.length
+                    ? textos.map(texto => `
+                        <article class="pdf-marker-text-entry">
+                            <span>Pág. ${Number(texto.pagina) || ''}</span>
+                            <p>${escapeHtml(texto.textoResaltado)}</p>
+                        </article>
+                    `).join('')
+                    : '<p class="pdf-marker-text-empty">Todavía no hay texto resaltado con esta etiqueta.</p>'}
             </div>
         </div>
     `;
     }).join('');
+    actualizarPopupTextosMarcadorPdf();
 }
+
+function obtenerTextosResaltadosMarcadorPdf(idMarcador) {
+    return resaltadosCache.filter(resaltado => {
+        const texto = String(resaltado.textoResaltado || '').trim();
+        const geometria = JSON.parse(resaltado.coordenadas || '[]');
+        return Number(resaltado.idMarcador) === Number(idMarcador)
+            && texto
+            && !geometria.some(figura => figura.type === 'stroke');
+    });
+}
+
+function toggleTextosMarcadorPdf(idMarcador) {
+    const id = Number(idMarcador);
+    if (marcadoresExpandidoIds.has(id)) {
+        marcadoresExpandidoIds.delete(id);
+    } else {
+        marcadoresExpandidoIds.add(id);
+    }
+    renderListaMarcadoresPdf();
+}
+
+function abrirPopupTextosMarcadorPdf(idMarcador) {
+    const marcador = marcadoresCache.find(item => Number(item.id) === Number(idMarcador));
+    const dialogo = document.getElementById('pdf-marker-text-dialog');
+    if (!marcador || !dialogo) return;
+
+    if (dialogo.classList.contains('hidden')) {
+        marcadoresEnPopupTextosPdf = new Set();
+    }
+    marcadoresEnPopupTextosPdf.add(Number(marcador.id));
+    dialogo.classList.remove('hidden');
+    dialogo.setAttribute('aria-hidden', 'false');
+    actualizarPopupTextosMarcadorPdf();
+    hacerArrastrable(dialogo);
+    ponerWidgetAlFrente(dialogo);
+    asegurarDentroDePantalla(dialogo);
+    dialogo.querySelector('button[data-marker-text-dialog-close]')?.focus();
+}
+
+function actualizarPopupTextosMarcadorPdf() {
+    const dialogo = document.getElementById('pdf-marker-text-dialog');
+    if (!dialogo || dialogo.classList.contains('hidden')) return;
+
+    const marcadores = marcadoresCache.filter(item => marcadoresEnPopupTextosPdf.has(Number(item.id)));
+    if (!marcadores.length) {
+        cerrarPopupTextosMarcadorPdf();
+        return;
+    }
+    marcadoresEnPopupTextosPdf = new Set(marcadores.map(item => Number(item.id)));
+
+    const titulo = document.getElementById('pdf-marker-text-dialog-title');
+    const etiquetas = document.getElementById('pdf-marker-text-dialog-tags');
+    const contenido = document.getElementById('pdf-marker-text-dialog-content');
+    if (!titulo || !etiquetas || !contenido) return;
+
+    titulo.textContent = 'Textos resaltados';
+    etiquetas.innerHTML = marcadores.map(marcador => {
+        const colorMarcador = /^#[\da-f]{6}$/i.test(marcador.color) ? marcador.color : '#FF9509';
+        return `
+            <button type="button" class="pdf-marker-text-tag-chip" data-remove-marker-id="${Number(marcador.id)}" aria-label="Deseleccionar etiqueta">
+                <span class="pdf-marker-text-tag-color" style="background:${colorMarcador};"></span>
+                <span class="pdf-marker-text-tag-name">${escapeHtml(marcador.nombre)}</span>
+                <span class="pdf-marker-text-tag-remove" aria-hidden="true">&times;</span>
+            </button>
+        `;
+    }).join('');
+
+    const textos = [];
+    marcadores.forEach(marcador => {
+        const colorMarcador = /^#[\da-f]{6}$/i.test(marcador.color) ? marcador.color : '#FF9509';
+        obtenerTextosResaltadosMarcadorPdf(marcador.id).forEach(texto => {
+            const rectangulo = JSON.parse(texto.coordenadas || '[]')
+                .find(figura => figura.type !== 'stroke' && Number.isFinite(Number(figura.top)) && Number.isFinite(Number(figura.left)));
+            textos.push({
+                marcador,
+                texto,
+                pagina: Number(texto.pagina) || 0,
+                arriba: rectangulo ? Number(rectangulo.top) : 0,
+                izquierda: rectangulo ? Number(rectangulo.left) : 0,
+                color: colorMarcador
+            });
+        });
+    });
+    textos.sort((a, b) => a.pagina - b.pagina
+        || a.arriba - b.arriba
+        || a.izquierda - b.izquierda
+        || Number(a.texto.id) - Number(b.texto.id));
+
+    contenido.innerHTML = textos.length
+        ? textos.map(item => `
+            <article class="pdf-marker-text-dialog-entry" style="--pdf-marker-text-accent:${item.color};">
+                <div class="pdf-marker-text-dialog-meta">
+                    <span class="pdf-marker-text-dialog-tag-color" style="background:${item.color};"></span>
+                    <strong class="pdf-marker-text-dialog-tag">${escapeHtml(item.marcador.nombre)}</strong>
+                    <span class="pdf-marker-text-dialog-page">Página ${item.pagina || ''}</span>
+                </div>
+                <p>${escapeHtml(item.texto.textoResaltado)}</p>
+            </article>
+        `).join('')
+        : '<p class="pdf-marker-text-dialog-empty">Todavía no hay texto resaltado con estas etiquetas.</p>';
+}
+
+function cerrarPopupTextosMarcadorPdf() {
+    const dialogo = document.getElementById('pdf-marker-text-dialog');
+    dialogo?.classList.add('hidden');
+    dialogo?.setAttribute('aria-hidden', 'true');
+    marcadoresEnPopupTextosPdf.clear();
+}
+
+document.getElementById('pdf-marker-text-dialog')?.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+
+    const quitar = event.target.closest('[data-remove-marker-id]');
+    if (quitar) {
+        marcadoresEnPopupTextosPdf.delete(Number(quitar.dataset.removeMarkerId));
+        actualizarPopupTextosMarcadorPdf();
+    } else if (event.target.closest('[data-marker-text-dialog-close]')) {
+        cerrarPopupTextosMarcadorPdf();
+    }
+});
 
 function seleccionarMarcadorPdf(id) {
     marcadorActivoId = marcadorActivoId === id ? null : id;
@@ -421,6 +564,7 @@ async function confirmarBorradoMarcador() {
             herramientaPdf = 'pincel';
             actualizarHerramientaPdf();
         }
+        marcadoresExpandidoIds.delete(Number(actual.id));
         cerrarDialogoMarcador();
         await cargarMarcadoresPdf();
         await cargarResaltadosPdf(documentoActualId);
@@ -449,6 +593,18 @@ document.getElementById('pdf-marker-dialog-confirm')?.addEventListener('click', 
 });
 
 document.addEventListener('keydown', event => {
+    const dialogoTextos = document.getElementById('pdf-marker-text-dialog');
+    if (event.key === 'Escape' && dialogoTextos && !dialogoTextos.classList.contains('hidden')) {
+        cerrarPopupTextosMarcadorPdf();
+        return;
+    }
+
+    const menuSeleccion = document.getElementById('pdf-text-selection-menu');
+    if (event.key === 'Escape' && menuSeleccion && !menuSeleccion.classList.contains('hidden')) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
     const dialogo = document.getElementById('pdf-marker-dialog');
     if (event.key === 'Escape' && dialogo && !dialogo.classList.contains('hidden')) {
         cerrarDialogoMarcador();
@@ -461,6 +617,7 @@ async function cargarResaltadosPdf(idDocumento) {
     const res = await fetch(`/Home/GetResaltados?idDocumento=${idDocumento}`);
     if (res.ok) {
         resaltadosCache = await res.json();
+        renderListaMarcadoresPdf();
     }
 }
 
@@ -602,6 +759,160 @@ async function guardarResaltadoPersistido(resaltado) {
     return await res.json();
 }
 
+function actualizarColorEtiquetaSeleccionadaPdf() {
+    const select = document.getElementById('pdf-text-selection-marker');
+    const swatch = document.getElementById('pdf-text-selection-color');
+    if (!select || !swatch) return;
+
+    const marker = marcadoresCache.find(item => Number(item.id) === Number(select.value));
+    swatch.style.backgroundColor = marker && /^#[\da-f]{6}$/i.test(marker.color)
+        ? marker.color
+        : 'transparent';
+}
+
+function mostrarMenuSeleccionTextoPdf() {
+    const menu = document.getElementById('pdf-text-selection-menu');
+    const selection = window.getSelection();
+    if (!menu || !selection || selection.isCollapsed || !selection.rangeCount || !documentoActualId) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? range.startContainer
+        : range.startContainer.parentElement;
+    const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE
+        ? range.endContainer
+        : range.endContainer.parentElement;
+    const startPage = startElement?.closest('.pdf-page-wrapper');
+    const endPage = endElement?.closest('.pdf-page-wrapper');
+    if (!startPage || startPage !== endPage
+        || !startElement.closest('.textLayer') || !endElement.closest('.textLayer')) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
+    const texto = selection.toString().trim();
+    const pageBounds = startPage.getBoundingClientRect();
+    if (!texto || pageBounds.width <= 0 || pageBounds.height <= 0) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
+    const coordenadas = Array.from(range.getClientRects())
+        .filter(rect => rect.width > 0 && rect.height > 0)
+        .map(rect => {
+            const left = Math.max(0, rect.left - pageBounds.left);
+            const top = Math.max(0, rect.top - pageBounds.top);
+            const right = Math.min(pageBounds.width, rect.right - pageBounds.left);
+            const bottom = Math.min(pageBounds.height, rect.bottom - pageBounds.top);
+            return {
+                left: (left / pageBounds.width) * 100,
+                top: (top / pageBounds.height) * 100,
+                width: ((right - left) / pageBounds.width) * 100,
+                height: ((bottom - top) / pageBounds.height) * 100
+            };
+        })
+        .filter(rect => rect.width > 0 && rect.height > 0);
+    if (!coordenadas.length) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
+    seleccionTextoPdfPendiente = {
+        texto,
+        pagina: Number(startPage.dataset.pagina),
+        coordenadas
+    };
+
+    const select = document.getElementById('pdf-text-selection-marker');
+    const applyButton = document.getElementById('pdf-text-selection-apply');
+    const message = document.getElementById('pdf-text-selection-message');
+    const error = document.getElementById('pdf-text-selection-error');
+    if (!select || !applyButton || !message || !error) {
+        cerrarMenuSeleccionTextoPdf();
+        return;
+    }
+
+    select.innerHTML = marcadoresCache.map(marker =>
+        `<option value="${Number(marker.id)}">${escapeHtml(marker.nombre)}</option>`
+    ).join('');
+    const sinEtiquetas = marcadoresCache.length === 0;
+    select.disabled = sinEtiquetas;
+    applyButton.disabled = sinEtiquetas;
+    message.textContent = sinEtiquetas
+        ? 'Primero creá una etiqueta en el panel para resaltar el texto.'
+        : '';
+    message.classList.toggle('hidden', !sinEtiquetas);
+    error.textContent = '';
+    error.classList.add('hidden');
+    actualizarColorEtiquetaSeleccionadaPdf();
+
+    menu.style.left = '8px';
+    menu.style.top = '8px';
+    menu.classList.remove('hidden');
+    const menuBounds = menu.getBoundingClientRect();
+    const anchorBounds = range.getBoundingClientRect();
+    const maxLeft = Math.max(8, window.innerWidth - menuBounds.width - 8);
+    const left = Math.max(8, Math.min(
+        anchorBounds.left + anchorBounds.width / 2 - menuBounds.width / 2,
+        maxLeft
+    ));
+    let top = anchorBounds.top - menuBounds.height - 8;
+    if (top < 8) {
+        top = Math.min(anchorBounds.bottom + 8, Math.max(8, window.innerHeight - menuBounds.height - 8));
+    }
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+}
+
+function cerrarMenuSeleccionTextoPdf() {
+    const menu = document.getElementById('pdf-text-selection-menu');
+    menu?.classList.add('hidden');
+    seleccionTextoPdfPendiente = null;
+}
+
+async function aplicarEtiquetaATextoPdf() {
+    const pending = seleccionTextoPdfPendiente;
+    const select = document.getElementById('pdf-text-selection-marker');
+    const applyButton = document.getElementById('pdf-text-selection-apply');
+    const error = document.getElementById('pdf-text-selection-error');
+    const marker = marcadoresCache.find(item => Number(item.id) === Number(select?.value));
+    if (!pending || !marker || !documentoActualId || !applyButton || !error) return;
+
+    applyButton.disabled = true;
+    error.textContent = '';
+    error.classList.add('hidden');
+    try {
+        const resaltado = await guardarResaltadoPersistido({
+            idDocumento: documentoActualId,
+            idMarcador: marker.id,
+            textoResaltado: pending.texto,
+            pagina: pending.pagina,
+            coordenadas: JSON.stringify(pending.coordenadas)
+        });
+        resaltadosCache.push(resaltado);
+        renderListaMarcadoresPdf();
+        historialTrazosPdf.push({ tipo: 'dibujar', resaltado });
+        rehacerTrazosPdf = [];
+        actualizarBotonesHistorial();
+        dibujarTodosLosResaltados();
+        cerrarMenuSeleccionTextoPdf();
+        window.getSelection()?.removeAllRanges();
+    } catch (saveError) {
+        console.error('Error guardando el resaltado de texto:', saveError);
+        error.textContent = 'No se pudo guardar el resaltado. Intentá nuevamente.';
+        error.classList.remove('hidden');
+    } finally {
+        applyButton.disabled = false;
+    }
+}
+
+document.getElementById('pdf-text-selection-marker')?.addEventListener('change', actualizarColorEtiquetaSeleccionadaPdf);
+document.getElementById('pdf-text-selection-apply')?.addEventListener('click', aplicarEtiquetaATextoPdf);
+document.getElementById('pdf-text-selection-close')?.addEventListener('click', cerrarMenuSeleccionTextoPdf);
+
 async function guardarTrazoPdf(trazo) {
     const payload = {
         idDocumento: documentoActualId,
@@ -618,6 +929,7 @@ async function guardarTrazoPdf(trazo) {
     try {
         const nuevoResaltado = await guardarResaltadoPersistido(payload);
         resaltadosCache.push(nuevoResaltado);
+        renderListaMarcadoresPdf();
         dibujarTodosLosResaltados();
         historialTrazosPdf.push({ tipo: 'dibujar', resaltado: nuevoResaltado });
         rehacerTrazosPdf = [];
@@ -676,6 +988,7 @@ async function eliminarResaltadoPersistido(idResaltado) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     resaltadosCache = resaltadosCache.filter(r => Number(r.id) !== Number(idResaltado));
+    renderListaMarcadoresPdf();
     dibujarTodosLosResaltados();
 }
 
@@ -699,6 +1012,7 @@ async function procesarHistorialTrazos(deshacer) {
         } else {
             const restaurado = await guardarResaltadoPersistido(accion.resaltado);
             resaltadosCache.push(restaurado);
+            renderListaMarcadoresPdf();
             dibujarTodosLosResaltados();
             accion.resaltado = restaurado;
         }
@@ -868,7 +1182,10 @@ pdfPagesContainer?.addEventListener('pointerup', event => {
         return;
     }
 
-    if (!trazoPdfEnCurso || trazoPdfEnCurso.pointerId !== event.pointerId) return;
+    if (!trazoPdfEnCurso || trazoPdfEnCurso.pointerId !== event.pointerId) {
+        requestAnimationFrame(mostrarMenuSeleccionTextoPdf);
+        return;
+    }
 
     const trazo = trazoPdfEnCurso;
     const point = obtenerPuntoEnPagina(event, trazo.page);
@@ -908,6 +1225,8 @@ async function abrirDocumento(id) {
     const documento = documentosCache.find(d => d.id === id);
     if (!documento) return;
 
+    cerrarMenuSeleccionTextoPdf();
+    cerrarPopupTextosMarcadorPdf();
     documentoActualId = id;
     historialTrazosPdf = [];
     rehacerTrazosPdf = [];
@@ -941,6 +1260,8 @@ function volverAlModalDocumentos() {
 }
 
 function cerrarVisorDocumento() {
+    cerrarMenuSeleccionTextoPdf();
+    cerrarPopupTextosMarcadorPdf();
     document.getElementById('pdf-viewer').classList.add('hidden');
     // Cerramos el modal de etiquetas al cerrar el documento
     document.getElementById('pdf-marcadores-modal')?.classList.add('hidden');
