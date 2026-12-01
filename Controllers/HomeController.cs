@@ -345,27 +345,34 @@ public class HomeController : Controller
     public async Task<IActionResult> UploadDocumento(IFormFile archivo)
     {
         if (!TryGetUsuarioSesion(out int usuarioId)) return Unauthorized();
-        if (archivo == null || archivo.Length == 0) return BadRequest("No se recibió ningún archivo.");
-
-        var extension = Path.GetExtension(archivo.FileName);
-        if (!string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase))
+        if (archivo != null && archivo.Length > 0)
         {
-            return BadRequest("Solo se permiten archivos PDF.");
+            // Validar extensión y nombre seguro
+            string extension = Path.GetExtension(archivo.FileName);
+            if (!string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest("Solo se permiten archivos PDF.");
+            }
+            string nombreSeguro = Path.GetFileName(archivo.FileName).Trim();
+            if (nombreSeguro.Length == 0) return BadRequest("Nombre de archivo inválido.");
+            // guarda en la base de datos y devuelve el id
+            int id = BD.AgregarDocumento(usuarioId, nombreSeguro);
+
+            // Ruta física donde guardar
+            string rutaCarpeta = Path.Combine(_environment.WebRootPath, "uploads", "documentos");
+            if (!Directory.Exists(rutaCarpeta))
+                Directory.CreateDirectory(rutaCarpeta);
+            string rutaCompleta = Path.Combine(rutaCarpeta, id + ".pdf");
+            // Guardar el archivo en wwwroot/uploads/documentos
+            using (var stream = new FileStream(rutaCompleta, FileMode.Create))
+            {
+                await archivo.CopyToAsync(stream);
+            }
+            var documento = BD.ObtenerDocumento(id, usuarioId);
+            return documento == null ? Ok() : Json(DocumentoJson(documento));
         }
-
-        var nombreSeguro = Path.GetFileName(archivo.FileName).Trim();
-        if (nombreSeguro.Length == 0) return BadRequest("Nombre de archivo inválido.");
-
-        int id = BD.AgregarDocumento(usuarioId, nombreSeguro);
-        var carpeta = Path.Combine(_environment.WebRootPath, "uploads", "documentos");
-        Directory.CreateDirectory(carpeta);
-        var rutaFisica = Path.Combine(carpeta, id + ".pdf");
-
-        await using var stream = System.IO.File.Create(rutaFisica);
-        await archivo.CopyToAsync(stream);
-
-        var documento = BD.ObtenerDocumento(id, usuarioId);
-        return documento == null ? Ok() : Json(DocumentoJson(documento));
+        // Si no se seleccionó ningún archivo no ejecuta el guardado
+        return BadRequest("No se recibió ningún archivo.");
     }
 
     [HttpPost]
