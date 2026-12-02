@@ -273,6 +273,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  overflow-x: visible;
 }
 
 .pdf-marcadores-form {
@@ -910,15 +911,18 @@
 
 .pdf-brush-help-tooltip {
   position: absolute;
-  z-index: 2;
+  z-index: 50;
+  top: calc(100% + 8px);
   right: -4px;
-  bottom: calc(100% + 8px);
+  bottom: auto;
   width: 225px;
+  max-width: calc(260px - 1.7rem);
   padding: 0.65rem 0.8rem;
+  border: 1px solid #E3E0DA;
   border-radius: 8px;
   background: #F2F0EB;
   color: #5D5E65;
-  box-shadow: 0 4px 14px rgba(33, 34, 37, 0.16);
+  box-shadow: 0 6px 18px rgba(33, 34, 37, 0.18);
   font: 400 12px/1.45 var(--font-commissioner);
   visibility: hidden;
   opacity: 0;
@@ -926,27 +930,17 @@
   transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 
-.pdf-brush-help:hover .pdf-brush-help-tooltip,
-.pdf-brush-help:focus-within .pdf-brush-help-tooltip {
-  visibility: visible;
-  opacity: 1;
-}
-
-.pdf-brush-help-tooltip p {
-  margin: 0;
-}
-
-.pdf-brush-help-tooltip p + p {
-  margin-top: 0.35rem;
-}
-
-.pdf-brush-help-tooltip kbd {
-  padding: 0 0.2rem;
-  border: 1px solid #d8d3ca;
-  border-radius: 3px;
-  background: #fff;
-  color: #212225;
-  font: inherit;
+.pdf-brush-help-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid #E3E0DA;
+  border-left: 1px solid #E3E0DA;
+  background: #F2F0EB;
+  transform: rotate(45deg);
 }
 
 .pdf-brush-controls-row {
@@ -1046,4 +1040,10 @@
 @media (max-width: 900px) {
   .pdf-viewer { left: 12px; right: 12px; }
   .pdf-marcadores-modal { right: 12px; bottom: 12px; top: auto; max-height: 40vh; }
+}
+
+.pdf-brush-help:hover .pdf-brush-help-tooltip,
+.pdf-brush-help:focus-within .pdf-brush-help-tooltip {
+  visibility: visible;
+  opacity: 1;
 }
